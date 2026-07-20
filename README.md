@@ -1,0 +1,2 @@
+# NRIAssignments
+all training assignments
