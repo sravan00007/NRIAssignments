@@ -1,0 +1,21 @@
+{
+  "name": "movie-booking-backend",
+  "version": "1.0.0",
+  "description": "Express and MongoDB REST API for Movie Ticket Booking System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "seed": "node -e \"require('./controllers/booking.controller').seedData()\""
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mongoose": "^8.5.2",
+    "morgan": "^1.10.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}

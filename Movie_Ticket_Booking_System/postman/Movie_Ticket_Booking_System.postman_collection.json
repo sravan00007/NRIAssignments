@@ -1,0 +1,204 @@
+{
+  "info": {
+    "_postman_id": "movie-booking-api-collection-v1",
+    "name": "Movie Ticket Booking API (MongoDB CRUD)",
+    "description": "Postman collection to perform and test full MongoDB CRUD operations for the Movie Ticket Booking System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5003",
+      "type": "string"
+    },
+    {
+      "key": "bookingId",
+      "value": "TKT-1001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Seed Database (Demo Data)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings/seed",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "bookings", "seed"]
+        },
+        "description": "Seeds demo movie ticket bookings into MongoDB."
+      },
+      "response": []
+    },
+    {
+      "name": "2. Get All Bookings (Read)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "bookings"]
+        },
+        "description": "Fetches all movie ticket bookings from MongoDB sorted by newest first."
+      },
+      "response": []
+    },
+    {
+      "name": "3. Search & Multi-Filter Bookings",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings?status=Confirmed&movieTitle=Oppenheimer",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "bookings"],
+          "query": [
+            {
+              "key": "status",
+              "value": "Confirmed",
+              "description": "Confirmed, Checked-In, Completed, Cancelled"
+            },
+            {
+              "key": "movieTitle",
+              "value": "Oppenheimer",
+              "description": "Inception, Dune: Part Two, Oppenheimer, Spider-Man: Across the Spider-Verse, The Dark Knight, Interstellar"
+            },
+            {
+              "key": "theaterScreen",
+              "value": "",
+              "disabled": true,
+              "description": "Screen 1 (IMAX Laser), Screen 2 (Dolby Atmos), etc."
+            },
+            {
+              "key": "search",
+              "value": "",
+              "disabled": true,
+              "description": "Search by customer name, phone, movie title, seat"
+            }
+          ]
+        },
+        "description": "Filters movie ticket bookings by movie, screen, status, date, or search term."
+      },
+      "response": []
+    },
+    {
+      "name": "4. Get Booking KPI & Revenue Statistics",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings/stats",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "bookings", "stats"]
+        },
+        "description": "Returns counts of Total Bookings, Tickets Sold, Total Revenue ($), Confirmed, Checked-In, and Cancelled."
+      },
+      "response": []
+    },
+    {
+      "name": "5. Get Single Booking By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "bookings", "{{bookingId}}"]
+        },
+        "description": "Fetches single ticket details by customId (e.g. TKT-1001) or MongoDB _id."
+      },
+      "response": []
+    },
+    {
+      "name": "6. Create New Movie Ticket Booking (Create - POST)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerName\": \"Christian Bale\",\n  \"customerPhone\": \"+1 (555) 321-9876\",\n  \"customerEmail\": \"c.bale@cinema.com\",\n  \"movieTitle\": \"Interstellar\",\n  \"movieGenre\": \"Sci-Fi / Adventure\",\n  \"theaterScreen\": \"Screen 1 (IMAX 70mm)\",\n  \"experienceType\": \"IMAX 3D\",\n  \"showDate\": \"2026-08-25\",\n  \"showTime\": \"08:00 PM\",\n  \"seatNumbers\": [\"G-14\", \"G-15\"],\n  \"ticketCount\": 2,\n  \"ticketPrice\": 20.00,\n  \"paymentStatus\": \"Paid\",\n  \"isVIP\": true,\n  \"status\": \"Confirmed\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "bookings"]
+        },
+        "description": "Books new cinema tickets in MongoDB with seat assignment and auto price calculation."
+      },
+      "response": []
+    },
+    {
+      "name": "7. Update Booking Details (Update - PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerName\": \"Christopher Nolan Jr.\",\n  \"seatNumbers\": [\"F-12\", \"F-13\", \"F-14\"],\n  \"ticketCount\": 3,\n  \"ticketPrice\": 20.00,\n  \"showTime\": \"08:30 PM\",\n  \"status\": \"Confirmed\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "bookings", "{{bookingId}}"]
+        },
+        "description": "Updates full details of an existing movie ticket booking in MongoDB."
+      },
+      "response": []
+    },
+    {
+      "name": "8. Quick Patch Status (Update - PATCH)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Checked-In\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "bookings", "{{bookingId}}", "status"]
+        },
+        "description": "Quickly patches ticket booking status (Confirmed, Checked-In, Completed, Cancelled)."
+      },
+      "response": []
+    },
+    {
+      "name": "9. Delete / Cancel Booking (Delete - DELETE)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "bookings", "{{bookingId}}"]
+        },
+        "description": "Permanently deletes and cancels a movie ticket booking from MongoDB."
+      },
+      "response": []
+    }
+  ]
+}
