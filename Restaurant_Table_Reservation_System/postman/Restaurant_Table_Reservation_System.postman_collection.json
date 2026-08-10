@@ -1,0 +1,203 @@
+{
+  "info": {
+    "_postman_id": "restaurant-reservation-api-collection-v1",
+    "name": "Restaurant Table Reservation API (MongoDB CRUD)",
+    "description": "Postman collection to perform and test full MongoDB CRUD operations for the Restaurant Table Reservation System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5002",
+      "type": "string"
+    },
+    {
+      "key": "reservationId",
+      "value": "RES-1001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Seed Database (Demo Data)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/reservations/seed",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "reservations", "seed"]
+        },
+        "description": "Resets and seeds demo reservations into MongoDB."
+      },
+      "response": []
+    },
+    {
+      "name": "2. Get All Reservations (Read)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/reservations",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "reservations"]
+        },
+        "description": "Fetches all restaurant table reservations sorted by newest first."
+      },
+      "response": []
+    },
+    {
+      "name": "3. Search & Multi-Filter Reservations",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/reservations?status=Confirmed&tableArea=Rooftop%20Lounge",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "reservations"],
+          "query": [
+            {
+              "key": "status",
+              "value": "Confirmed",
+              "description": "Confirmed, Seated, Completed, Cancelled"
+            },
+            {
+              "key": "tableArea",
+              "value": "Rooftop Lounge",
+              "description": "Main Dining Room, Rooftop Lounge, Garden Patio, Private Dining Suite, Chef's Table, Bar & High-Tops"
+            },
+            {
+              "key": "isVIP",
+              "value": "true",
+              "disabled": true
+            },
+            {
+              "key": "search",
+              "value": "",
+              "disabled": true,
+              "description": "Search by customer name, phone, special requests"
+            }
+          ]
+        },
+        "description": "Filters table reservations by dining area, status, date, or customer search."
+      },
+      "response": []
+    },
+    {
+      "name": "4. Get Reservation KPI & Guest Statistics",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/reservations/stats",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "reservations", "stats"]
+        },
+        "description": "Returns counts of Total, Confirmed, Seated, Completed, Cancelled, VIPs, and Total Guests."
+      },
+      "response": []
+    },
+    {
+      "name": "5. Get Single Reservation By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/reservations/{{reservationId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "reservations", "{{reservationId}}"]
+        },
+        "description": "Fetches single reservation details by customId (e.g. RES-1001) or MongoDB _id."
+      },
+      "response": []
+    },
+    {
+      "name": "6. Create New Table Reservation (Create - POST)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerName\": \"Leonardo DiCaprio\",\n  \"customerPhone\": \"+1 (555) 987-6543\",\n  \"customerEmail\": \"leonardo.d@example.com\",\n  \"guestCount\": 4,\n  \"tableArea\": \"Private Dining Suite\",\n  \"tableNumber\": \"Suite P-02\",\n  \"reservationDate\": \"2026-08-20\",\n  \"reservationTime\": \"08:30 PM\",\n  \"occasion\": \"Celebration Dinner\",\n  \"specialRequests\": \"Quiet corner table with premium wine list.\",\n  \"isVIP\": true,\n  \"status\": \"Confirmed\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/reservations",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "reservations"]
+        },
+        "description": "Creates a new table reservation in MongoDB with full validation."
+      },
+      "response": []
+    },
+    {
+      "name": "7. Update Reservation (Update - PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerName\": \"Eleanor Vance-Sterling\",\n  \"guestCount\": 3,\n  \"tableArea\": \"Rooftop Lounge\",\n  \"reservationDate\": \"2026-08-22\",\n  \"reservationTime\": \"08:00 PM\",\n  \"specialRequests\": \"Updated: Anniversary celebration, 1 vegan menu requested.\",\n  \"isVIP\": true,\n  \"status\": \"Confirmed\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/reservations/{{reservationId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "reservations", "{{reservationId}}"]
+        },
+        "description": "Updates full details of an existing table reservation in MongoDB."
+      },
+      "response": []
+    },
+    {
+      "name": "8. Quick Patch Status (Update - PATCH)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Seated\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/reservations/{{reservationId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "reservations", "{{reservationId}}", "status"]
+        },
+        "description": "Quickly patches table reservation status (Confirmed, Seated, Completed, Cancelled)."
+      },
+      "response": []
+    },
+    {
+      "name": "9. Delete / Cancel Reservation (Delete - DELETE)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/reservations/{{reservationId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "reservations", "{{reservationId}}"]
+        },
+        "description": "Permanently deletes and cancels a reservation from MongoDB."
+      },
+      "response": []
+    }
+  ]
+}
