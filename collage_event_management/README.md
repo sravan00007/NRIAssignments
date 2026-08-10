@@ -1,6 +1,6 @@
 # College Event Management API
 
-A modular, layered REST API built with Node.js and Express for managing college event registrations and students, featuring a dedicated **Validation Middleware Layer**.
+A modular, layered REST API built with Node.js and Express for managing college event registrations and students, featuring Student CRUD APIs, Query Filtering, and a Validation Middleware Layer.
 
 ---
 
@@ -31,43 +31,23 @@ collage_event_management
 
 ---
 
-## Architecture & Request Pipeline
+## Request Lifecycle
 
 ```text
-[ Client / Postman ]
-         │
-         ▼
-    server.js (JSON parser & Route Mounts)
-         │
-         ├─────────────────────────────────────────┐
-         ▼                                         ▼
-   student.routes.js                         auth.routes.js
-         │                                         │
-         ▼                                         ▼
-student.controller.js                      [ Validation Middleware ]
-         │                                   (auth.validation.js)
-         │                                         │
-         │                              ┌──────────┴──────────┐
-         │                              ▼                     ▼
-         │                        [ Invalid: 400 ]      [ Valid: next() ]
-         │                              │                     │
-         │                              ▼                     ▼
-         │                        JSON Error           auth.controller.js
-         │                                                    │
-         └──────────────────────────────┬─────────────────────┘
-                                        ▼
-                                  JSON Response
+Browser / Postman
+       │
+       ▼
+   server.js (app.use("/api/students", ...))
+       │
+       ▼
+student.routes.js (Router Mapping)
+       │
+       ▼
+student.controller.js (CRUD Operations & In-Memory State)
+       │
+       ▼
+ JSON Response (with HTTP Status Codes)
 ```
-
----
-
-## Validation Strategy
-
-| Target Field | Validation Rule | Error Message |
-| :--- | :--- | :--- |
-| **Name** | Mandatory; non-empty string | `All fields (name, email, password) are required.` |
-| **Email** | Mandatory; RFC 5322 compliant format | `Invalid email format.` |
-| **Password** | Mandatory; minimum 6 characters | `Password must be at least 6 characters long.` |
 
 ---
 
@@ -101,73 +81,124 @@ student.controller.js                      [ Validation Middleware ]
 
 ## API Endpoints
 
-### 1. Authentication & Registration Module (`/api/auth`)
+### 1. Student Management Module (`/api/students`)
 
-#### A. Register Student
-- **Endpoint:** `POST /api/auth/register`
-- **Headers:** `Content-Type: application/json`
-
-**Success Request (201 Created):**
-```json
-{
-  "name": "Rahul",
-  "email": "rahul@gmail.com",
-  "password": "strongPassword123"
-}
-```
-**Success Response:**
-```json
-{
-  "success": true,
-  "message": "Student successfully registered.",
-  "data": {
-    "id": 1723300000000,
-    "name": "Rahul",
-    "email": "rahul@gmail.com"
-  }
-}
-```
-
-**Validation Errors (400 Bad Request):**
-- *Missing fields:* `{"success": false, "message": "All fields (name, email, password) are required."}`
-- *Invalid email:* `{"success": false, "message": "Invalid email format."}`
-- *Password < 6 chars:* `{"success": false, "message": "Password must be at least 6 characters long."}`
-
----
-
-#### B. Student Login
-- **Endpoint:** `POST /api/auth/login`
-- **Headers:** `Content-Type: application/json`
-
-**Success Request (200 OK):**
-```json
-{
-  "email": "rahul@gmail.com",
-  "password": "strongPassword123"
-}
-```
-**Success Response:**
-```json
-{
-  "success": true,
-  "message": "Student logged in successfully.",
-  "data": {
-    "email": "rahul@gmail.com"
-  }
-}
-```
-
-**Validation Errors (400 Bad Request):**
-- *Missing fields:* `{"success": false, "message": "All fields (email, password) are required."}`
-- *Invalid email:* `{"success": false, "message": "Invalid email format."}`
-
----
-
-### 2. Student Management Module (`/students`)
-
-| Method | Endpoint | Description | Status Code |
+| Method | Endpoint | Description | Status Codes |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/students` | Retrieve all students | `200 OK` |
-| `POST` | `/students` | Add a new student | `201 Created` |
-| `PUT` | `/students/:id` | Update an existing student | `200 OK` |
-| `DELETE` | `/students/:id` | Delete a student by ID | `200 OK` |
+| `GET` | `/api/students` | Retrieve all students | `200 OK` |
+| `GET` | `/api/students/:id` | Get student by URL parameter `id` | `200 OK`, `404 Not Found` |
+| `GET` | `/api/students/filter?department=CSE` | Filter students by Query parameter | `200 OK`, `404 Not Found` |
+| `POST` | `/api/students` | Create new student | `201 Created` |
+| `PUT` | `/api/students/:id` | Update existing student | `200 OK`, `404 Not Found` |
+| `DELETE` | `/api/students/:id` | Delete student by ID | `200 OK`, `404 Not Found` |
+
+#### Endpoint Details & Examples:
+
+- **GET All Students (`GET /api/students`)**
+  - **Response (200 OK):**
+    ```json
+    {
+      "success": true,
+      "data": [
+        { "id": 1, "name": "Rahul", "email": "rahul@gmail.com", "department": "CSE" }
+      ]
+    }
+    ```
+
+- **GET Student by ID (`GET /api/students/1`)**
+  - **Response (200 OK):**
+    ```json
+    {
+      "success": true,
+      "data": { "id": 1, "name": "Rahul", "email": "rahul@gmail.com", "department": "CSE" }
+    }
+    ```
+  - **Response (404 Not Found):**
+    ```json
+    {
+      "success": false,
+      "message": "Student Not Found"
+    }
+    ```
+
+- **Filter Students by Department (`GET /api/students/filter?department=CSE`)**
+  - **Response (200 OK):**
+    ```json
+    {
+      "success": true,
+      "data": [
+        { "id": 1, "name": "Rahul", "email": "rahul@gmail.com", "department": "CSE" }
+      ]
+    }
+    ```
+  - **Response (404 Not Found):**
+    ```json
+    {
+      "success": false,
+      "message": "No Students Found in this Department"
+    }
+    ```
+
+- **CREATE Student (`POST /api/students`)**
+  - **Request Body:**
+    ```json
+    {
+      "name": "Amit",
+      "email": "amit@gmail.com",
+      "department": "ECE"
+    }
+    ```
+  - **Response (201 Created):**
+    ```json
+    {
+      "success": true,
+      "message": "Student Created",
+      "data": {
+        "id": 2,
+        "name": "Amit",
+        "email": "amit@gmail.com",
+        "department": "ECE"
+      }
+    }
+    ```
+
+- **UPDATE Student (`PUT /api/students/2`)**
+  - **Request Body:**
+    ```json
+    {
+      "name": "Amit Kumar",
+      "email": "amit.kumar@gmail.com",
+      "department": "ECE"
+    }
+    ```
+  - **Response (200 OK):**
+    ```json
+    {
+      "success": true,
+      "message": "Student Updated",
+      "data": {
+        "id": 2,
+        "name": "Amit Kumar",
+        "email": "amit.kumar@gmail.com",
+        "department": "ECE"
+      }
+    }
+    ```
+
+- **DELETE Student (`DELETE /api/students/2`)**
+  - **Response (200 OK):**
+    ```json
+    {
+      "success": true,
+      "message": "Student Deleted"
+    }
+    ```
+
+---
+
+### 2. Authentication Module (`/api/auth`)
+
+| Method | Endpoint | Description | Status Codes |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/register` | Register student (validates format & password) | `201 Created`, `400 Bad Request` |
+| `POST` | `/api/auth/login` | Student login (validates credentials format) | `200 OK`, `400 Bad Request` |
