@@ -1,0 +1,191 @@
+{
+  "info": {
+    "_postman_id": "99e120f4-5b23-4e4b-9723-food-delivery-system-v1",
+    "name": "Food_Delivery_System",
+    "description": "Comprehensive CRUD, Revenue Analytics, and Delivery Workflow collection for Food Delivery System running on Port 5006 with MongoDB.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Seed Demo Food Orders",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5006/api/orders/seed",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5006",
+          "path": ["api", "orders", "seed"]
+        },
+        "description": "Seeds MongoDB with 5 realistic gourmet food delivery orders (Italian, Japanese, American, Mexican, Healthy)."
+      },
+      "response": []
+    },
+    {
+      "name": "2. Get All Food Orders",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5006/api/orders",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5006",
+          "path": ["api", "orders"]
+        },
+        "description": "Retrieve all food delivery orders sorted by newest first."
+      },
+      "response": []
+    },
+    {
+      "name": "3. Search & Filter Orders (Out for Delivery & Italian)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5006/api/orders?status=Out for Delivery&cuisine=Italian",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5006",
+          "path": ["api", "orders"],
+          "query": [
+            {
+              "key": "status",
+              "value": "Out for Delivery"
+            },
+            {
+              "key": "cuisine",
+              "value": "Italian"
+            }
+          ]
+        },
+        "description": "Search and multi-filter orders by delivery status and cuisine type."
+      },
+      "response": []
+    },
+    {
+      "name": "4. Get Revenue & Delivery Stats",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5006/api/orders/stats",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5006",
+          "path": ["api", "orders", "stats"]
+        },
+        "description": "Get KPI statistics: Total orders, total revenue ($), active deliveries, delivered count, average order value."
+      },
+      "response": []
+    },
+    {
+      "name": "5. Get Order Details by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5006/api/orders/ORD-1001",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5006",
+          "path": ["api", "orders", "ORD-1001"]
+        },
+        "description": "Fetch complete food delivery order details by custom ID (ORD-1001) or MongoDB _id."
+      },
+      "response": []
+    },
+    {
+      "name": "6. Place New Food Order",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerName\": \"Nora Sterling\",\n  \"customerPhone\": \"+1 (555) 789-0123\",\n  \"deliveryAddress\": \"100 Van Ness Ave, Apt 1402, San Francisco, CA\",\n  \"restaurantName\": \"Truffle & Co. Italian Bistro\",\n  \"cuisine\": \"Italian\",\n  \"items\": [\n    {\n      \"name\": \"Wood-Fired Truffle & Wild Mushroom Pizza\",\n      \"quantity\": 2,\n      \"price\": 26.50\n    },\n    {\n      \"name\": \"Burrata Caprese with Aged Balsamic\",\n      \"quantity\": 1,\n      \"price\": 14.00\n    }\n  ],\n  \"deliveryFee\": 4.99,\n  \"paymentMethod\": \"Apple Pay\",\n  \"paymentStatus\": \"Paid\",\n  \"deliveryNotes\": \"Elevator access code #7781. Leave at apartment door.\",\n  \"estimatedDeliveryTime\": \"25-35 mins\",\n  \"status\": \"Placed\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5006/api/orders",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5006",
+          "path": ["api", "orders"]
+        },
+        "description": "Place a new customer food delivery order with food items and auto-calculated totals."
+      },
+      "response": []
+    },
+    {
+      "name": "7. Update Order Details",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"deliveryAddress\": \"742 Evergreen Terrace, Apt 4B (Updated Gate Code #9901), San Francisco, CA\",\n  \"deliveryNotes\": \"Call on cell when driver pulls into driveway.\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5006/api/orders/ORD-1001",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5006",
+          "path": ["api", "orders", "ORD-1001"]
+        },
+        "description": "Update delivery address, items, or notes of an existing order."
+      },
+      "response": []
+    },
+    {
+      "name": "8. Update Delivery Status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Delivered\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5006/api/orders/ORD-1001/status",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5006",
+          "path": ["api", "orders", "ORD-1001", "status"]
+        },
+        "description": "Advance delivery workflow to Placed, Preparing, Out for Delivery, Delivered, or Cancelled."
+      },
+      "response": []
+    },
+    {
+      "name": "9. Cancel & Delete Order",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5006/api/orders/ORD-1001",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5006",
+          "path": ["api", "orders", "ORD-1001"]
+        },
+        "description": "Delete food delivery order from MongoDB."
+      },
+      "response": []
+    }
+  ]
+}
