@@ -1,0 +1,198 @@
+{
+  "info": {
+    "_postman_id": "c71a399e-8c85-4eb8-b99f-hospital-appointment-api",
+    "name": "MediCare Hospital Appointment API (MongoDB CRUD)",
+    "description": "Comprehensive Postman collection to test full MongoDB CRUD operations for the Hospital Appointment System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5001",
+      "type": "string"
+    },
+    {
+      "key": "appointmentId",
+      "value": "APT-1001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Seed Database (Optional / Reset)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments/seed",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "appointments", "seed"]
+        },
+        "description": "Seeds initial demo appointments into MongoDB."
+      },
+      "response": []
+    },
+    {
+      "name": "2. Get All Appointments (Read)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "appointments"]
+        },
+        "description": "Fetches all appointment records from MongoDB sorted by latest first."
+      },
+      "response": []
+    },
+    {
+      "name": "3. Search & Filter Appointments",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments?status=Scheduled&departmentId=cardiology",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "appointments"],
+          "query": [
+            {
+              "key": "status",
+              "value": "Scheduled",
+              "description": "Scheduled, In-Progress, Completed, Cancelled"
+            },
+            {
+              "key": "departmentId",
+              "value": "cardiology",
+              "description": "cardiology, neurology, orthopedics, pediatrics, general-medicine, dermatology"
+            },
+            {
+              "key": "search",
+              "value": "",
+              "disabled": true,
+              "description": "Search by patient name, doctor, phone"
+            }
+          ]
+        },
+        "description": "Filter appointments by status, clinical department, doctor, or keyword search."
+      },
+      "response": []
+    },
+    {
+      "name": "4. Get Aggregate Statistics",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments/stats",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "appointments", "stats"]
+        },
+        "description": "Calculates live KPI metrics (Total, Scheduled, In-Progress, Completed, Cancelled, Emergencies)."
+      },
+      "response": []
+    },
+    {
+      "name": "5. Get Appointment By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "appointments", "{{appointmentId}}"]
+        },
+        "description": "Fetches single appointment details using custom ID (e.g. APT-1001) or MongoDB _id."
+      },
+      "response": []
+    },
+    {
+      "name": "6. Create New Appointment (Create)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patientName\": \"Jonathan Vance\",\n  \"patientAge\": 38,\n  \"patientGender\": \"Male\",\n  \"patientPhone\": \"+1 (555) 789-0123\",\n  \"patientEmail\": \"jonathan.vance@example.com\",\n  \"departmentId\": \"cardiology\",\n  \"departmentName\": \"Cardiology\",\n  \"doctorId\": \"dr-sarah-jenkins\",\n  \"doctorName\": \"Dr. Sarah Jenkins\",\n  \"appointmentDate\": \"2026-08-18\",\n  \"appointmentTime\": \"10:30 AM\",\n  \"reason\": \"Follow-up consultation for blood pressure stabilization\",\n  \"isEmergency\": false,\n  \"status\": \"Scheduled\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "appointments"]
+        },
+        "description": "Creates a new appointment document in MongoDB with full validation."
+      },
+      "response": []
+    },
+    {
+      "name": "7. Update Appointment Details (Update - PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patientName\": \"Alexander Hayes Jr.\",\n  \"patientAge\": 43,\n  \"patientPhone\": \"+1 (555) 234-9999\",\n  \"appointmentDate\": \"2026-08-20\",\n  \"appointmentTime\": \"02:00 PM\",\n  \"reason\": \"Rescheduled ECG follow-up and prescription review\",\n  \"isEmergency\": false,\n  \"status\": \"Scheduled\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "appointments", "{{appointmentId}}"]
+        },
+        "description": "Updates full details of an existing appointment in MongoDB."
+      },
+      "response": []
+    },
+    {
+      "name": "8. Quick Patch Status (Update - PATCH)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Completed\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "appointments", "{{appointmentId}}", "status"]
+        },
+        "description": "Quickly updates the appointment status (Scheduled, In-Progress, Completed, Cancelled)."
+      },
+      "response": []
+    },
+    {
+      "name": "9. Delete Appointment (Delete)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/appointments/{{appointmentId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "appointments", "{{appointmentId}}"]
+        },
+        "description": "Permanently cancels and deletes an appointment document from MongoDB."
+      },
+      "response": []
+    }
+  ]
+}
