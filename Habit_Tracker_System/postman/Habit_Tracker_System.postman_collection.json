@@ -1,0 +1,233 @@
+{
+  "info": {
+    "_postman_id": "habit-tracker-api-collection-v1",
+    "name": "Habit Tracker API (MongoDB CRUD)",
+    "description": "Postman collection to perform and test full MongoDB CRUD operations, streak tracking, and date completion toggles for the Habit Tracker System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5005",
+      "type": "string"
+    },
+    {
+      "key": "habitId",
+      "value": "HAB-1001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Seed Database (Demo Habits & Streaks)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/habits/seed",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "habits", "seed"]
+        },
+        "description": "Seeds demo habits (Morning Run, Reading, Coding Deep Work, Meditation, Finance) into MongoDB."
+      },
+      "response": []
+    },
+    {
+      "name": "2. Get All Habits (Read)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/habits",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "habits"]
+        },
+        "description": "Fetches all habits sorted by priority and newest first."
+      },
+      "response": []
+    },
+    {
+      "name": "3. Search & Multi-Filter Habits",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/habits?category=Health+%26+Fitness&status=Active",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "habits"],
+          "query": [
+            {
+              "key": "category",
+              "value": "Health & Fitness",
+              "description": "Health & Fitness, Productivity, Mindfulness, Learning, Finance, Lifestyle"
+            },
+            {
+              "key": "status",
+              "value": "Active",
+              "description": "Active, Paused, Completed, Archived"
+            },
+            {
+              "key": "frequency",
+              "value": "",
+              "disabled": true,
+              "description": "Daily, Weekdays, Weekends, 3x / Week, Weekly"
+            },
+            {
+              "key": "priority",
+              "value": "",
+              "disabled": true,
+              "description": "High, Medium, Low"
+            },
+            {
+              "key": "search",
+              "value": "",
+              "disabled": true,
+              "description": "Search by habit title or description"
+            }
+          ]
+        },
+        "description": "Filters habits by category, frequency, priority, status, or search query."
+      },
+      "response": []
+    },
+    {
+      "name": "4. Get Habit KPI & Streak Analytics",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/habits/stats",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "habits", "stats"]
+        },
+        "description": "Returns counts of Total Habits, Active Habits, Completed Today, Today's Completion Rate %, and Average Streak."
+      },
+      "response": []
+    },
+    {
+      "name": "5. Get Single Habit By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/habits/{{habitId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "habits", "{{habitId}}"]
+        },
+        "description": "Fetches habit details by customId (e.g. HAB-1001) or MongoDB _id."
+      },
+      "response": []
+    },
+    {
+      "name": "6. Create New Habit (Create - POST)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Drink 3 Liters of Water\",\n  \"description\": \"Maintain optimal cellular hydration and mental clarity throughout the work day.\",\n  \"category\": \"Health & Fitness\",\n  \"frequency\": \"Daily\",\n  \"timeOfDay\": \"Anytime\",\n  \"priority\": \"High\",\n  \"targetDaysPerWeek\": 7,\n  \"color\": \"#06b6d4\",\n  \"status\": \"Active\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/habits",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "habits"]
+        },
+        "description": "Creates a new habit in MongoDB with auto-generated ID (e.g. HAB-1006)."
+      },
+      "response": []
+    },
+    {
+      "name": "7. Toggle Date Completion (POST /:id/toggle)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"date\": \"2026-08-10\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/habits/{{habitId}}/toggle",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "habits", "{{habitId}}", "toggle"]
+        },
+        "description": "Toggles completion for a given date and recalculates consecutive streak dynamically."
+      },
+      "response": []
+    },
+    {
+      "name": "8. Update Habit Details (Update - PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Daily 7km Morning Trail Run\",\n  \"targetDaysPerWeek\": 7,\n  \"priority\": \"High\",\n  \"status\": \"Active\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/habits/{{habitId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "habits", "{{habitId}}"]
+        },
+        "description": "Updates full attributes of an existing habit in MongoDB."
+      },
+      "response": []
+    },
+    {
+      "name": "9. Quick Patch Status (Update - PATCH)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Paused\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/habits/{{habitId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "habits", "{{habitId}}", "status"]
+        },
+        "description": "Quickly patches habit status (Active, Paused, Completed, Archived)."
+      },
+      "response": []
+    },
+    {
+      "name": "10. Delete Habit (Delete - DELETE)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/habits/{{habitId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "habits", "{{habitId}}"]
+        },
+        "description": "Permanently deletes a habit from MongoDB."
+      },
+      "response": []
+    }
+  ]
+}
