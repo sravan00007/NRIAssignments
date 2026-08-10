@@ -1,0 +1,209 @@
+{
+  "info": {
+    "_postman_id": "job-portal-api-collection-v1",
+    "name": "Job Portal API (MongoDB CRUD)",
+    "description": "Postman collection to perform and test full MongoDB CRUD operations for the Job Portal System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5004",
+      "type": "string"
+    },
+    {
+      "key": "jobId",
+      "value": "JOB-1001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Seed Database (Demo Job Postings)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/jobs/seed",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "jobs", "seed"]
+        },
+        "description": "Seeds demo job openings (Stripe, Vercel, OpenAI, Figma, Linear) into MongoDB."
+      },
+      "response": []
+    },
+    {
+      "name": "2. Get All Job Listings (Read)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/jobs",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "jobs"]
+        },
+        "description": "Fetches all job postings from MongoDB sorted by newest first."
+      },
+      "response": []
+    },
+    {
+      "name": "3. Search & Multi-Filter Jobs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/jobs?department=Engineering&workplaceType=Remote&status=Active",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "jobs"],
+          "query": [
+            {
+              "key": "department",
+              "value": "Engineering",
+              "description": "Engineering, Product & Design, Data & AI, Marketing, Sales, Operations"
+            },
+            {
+              "key": "workplaceType",
+              "value": "Remote",
+              "description": "Remote, Hybrid, On-Site"
+            },
+            {
+              "key": "status",
+              "value": "Active",
+              "description": "Active, Interviewing, Filled, Archived"
+            },
+            {
+              "key": "experienceLevel",
+              "value": "",
+              "disabled": true,
+              "description": "Senior, Mid-Level, Lead / Principal"
+            },
+            {
+              "key": "search",
+              "value": "",
+              "disabled": true,
+              "description": "Search by title, company, skills, description"
+            }
+          ]
+        },
+        "description": "Filters jobs by department, workplace type, experience level, status, or search keywords."
+      },
+      "response": []
+    },
+    {
+      "name": "4. Get Hiring KPI & Applicant Statistics",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/jobs/stats",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "jobs", "stats"]
+        },
+        "description": "Returns counts of Total Postings, Active Openings, Remote Roles, Total Applicants, and Department breakdowns."
+      },
+      "response": []
+    },
+    {
+      "name": "5. Get Single Job By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/jobs/{{jobId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "jobs", "{{jobId}}"]
+        },
+        "description": "Fetches job details by customId (e.g. JOB-1001) or MongoDB _id."
+      },
+      "response": []
+    },
+    {
+      "name": "6. Post New Job Opening (Create - POST)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Senior Platform Security Engineer\",\n  \"company\": \"Datadog\",\n  \"department\": \"Engineering\",\n  \"location\": \"Boston, MA\",\n  \"workplaceType\": \"Remote\",\n  \"jobType\": \"Full-Time\",\n  \"experienceLevel\": \"Senior\",\n  \"salaryMin\": 175000,\n  \"salaryMax\": 220000,\n  \"salaryCurrency\": \"USD\",\n  \"skillsRequired\": [\"Kubernetes\", \"Go\", \"Cloud Security\", \"eBPF\", \"AWS\"],\n  \"description\": \"Secure distributed telemetry pipelines processing millions of events per second with zero-trust architectures.\",\n  \"contactEmail\": \"security-jobs@datadog.com\",\n  \"applicantsCount\": 12,\n  \"isFeatured\": true,\n  \"status\": \"Active\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/jobs",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "jobs"]
+        },
+        "description": "Creates a new tech job opening in MongoDB with auto-generated ID (e.g. JOB-1006)."
+      },
+      "response": []
+    },
+    {
+      "name": "7. Update Job Details (Update - PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Principal Full-Stack & Systems Architect\",\n  \"salaryMin\": 195000,\n  \"salaryMax\": 250000,\n  \"skillsRequired\": [\"React 19\", \"Node.js\", \"TypeScript\", \"PostgreSQL\", \"Kafka\", \"Distributed Systems\"],\n  \"isFeatured\": true,\n  \"status\": \"Active\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/jobs/{{jobId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "jobs", "{{jobId}}"]
+        },
+        "description": "Updates full details of an existing job posting in MongoDB."
+      },
+      "response": []
+    },
+    {
+      "name": "8. Quick Patch Status (Update - PATCH)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Interviewing\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/jobs/{{jobId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "jobs", "{{jobId}}", "status"]
+        },
+        "description": "Quickly patches job status (Active, Interviewing, Filled, Archived)."
+      },
+      "response": []
+    },
+    {
+      "name": "9. Delete / Remove Job (Delete - DELETE)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/jobs/{{jobId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "jobs", "{{jobId}}"]
+        },
+        "description": "Permanently deletes a job opening from MongoDB."
+      },
+      "response": []
+    }
+  ]
+}
