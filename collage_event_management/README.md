@@ -1,24 +1,26 @@
 # College Event Management API
 
-A modular, layered REST API built with Node.js and Express for managing college event registrations and students.
+A modular, layered REST API built with Node.js and Express for managing college event registrations and students, featuring a dedicated **Validation Middleware Layer**.
 
 ---
 
-## Project Structure
+## Project Structure & Layered Architecture
 
 ```text
 collage_event_management
 ├── backend
-│   ├── config/
-│   ├── controllers/
+│   ├── config/               # Configuration files
+│   ├── controllers/          # Handles responses & business flow
 │   │   ├── auth.controller.js
 │   │   └── student.controller.js
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
+│   ├── middleware/           # General middleware
+│   ├── models/               # Data model schemas
+│   ├── routes/               # Maps URL endpoints to middleware & controllers
 │   │   ├── auth.routes.js
 │   │   └── student.routes.js
-│   ├── services/
+│   ├── services/             # Business logic services
+│   ├── validations/          # Dedicated input validation rules
+│   │   └── auth.validation.js
 │   ├── .env
 │   ├── .env.example
 │   ├── package.json
@@ -29,25 +31,43 @@ collage_event_management
 
 ---
 
-## Architecture & Request Flow
+## Architecture & Request Pipeline
 
 ```text
-[Client / Postman / Browser]
-            │
-            ▼
-       server.js (Middleware & Route Mounts)
-            │
-     ┌──────┴────────────────────────┐
-     ▼                               ▼
-student.routes.js               auth.routes.js
-     │                               │
-     ▼                               ▼
-student.controller.js           auth.controller.js
-     │                               │
-     └──────────────┬────────────────┘
-                    ▼
-              JSON Response
+[ Client / Postman ]
+         │
+         ▼
+    server.js (JSON parser & Route Mounts)
+         │
+         ├─────────────────────────────────────────┐
+         ▼                                         ▼
+   student.routes.js                         auth.routes.js
+         │                                         │
+         ▼                                         ▼
+student.controller.js                      [ Validation Middleware ]
+         │                                   (auth.validation.js)
+         │                                         │
+         │                              ┌──────────┴──────────┐
+         │                              ▼                     ▼
+         │                        [ Invalid: 400 ]      [ Valid: next() ]
+         │                              │                     │
+         │                              ▼                     ▼
+         │                        JSON Error           auth.controller.js
+         │                                                    │
+         └──────────────────────────────┬─────────────────────┘
+                                        ▼
+                                  JSON Response
 ```
+
+---
+
+## Validation Strategy
+
+| Target Field | Validation Rule | Error Message |
+| :--- | :--- | :--- |
+| **Name** | Mandatory; non-empty string | `All fields (name, email, password) are required.` |
+| **Email** | Mandatory; RFC 5322 compliant format | `Invalid email format.` |
+| **Password** | Mandatory; minimum 6 characters | `Password must be at least 6 characters long.` |
 
 ---
 
@@ -64,7 +84,7 @@ student.controller.js           auth.controller.js
    ```
 
 3. Configure Environment Variables:
-   Create a `.env` file in the `backend/` directory (see `.env.example`):
+   Create a `.env` file in the `backend/` directory:
    ```env
    PORT=5000
    APP_NAME=College Event Management API
@@ -77,16 +97,73 @@ student.controller.js           auth.controller.js
    npm start
    ```
 
-   **Server Output:**
-   ```
-   College Event Management API Running on Port 5000
-   ```
-
 ---
 
 ## API Endpoints
 
-### 1. Student Management Module (`/students`)
+### 1. Authentication & Registration Module (`/api/auth`)
+
+#### A. Register Student
+- **Endpoint:** `POST /api/auth/register`
+- **Headers:** `Content-Type: application/json`
+
+**Success Request (201 Created):**
+```json
+{
+  "name": "Rahul",
+  "email": "rahul@gmail.com",
+  "password": "strongPassword123"
+}
+```
+**Success Response:**
+```json
+{
+  "success": true,
+  "message": "Student successfully registered.",
+  "data": {
+    "id": 1723300000000,
+    "name": "Rahul",
+    "email": "rahul@gmail.com"
+  }
+}
+```
+
+**Validation Errors (400 Bad Request):**
+- *Missing fields:* `{"success": false, "message": "All fields (name, email, password) are required."}`
+- *Invalid email:* `{"success": false, "message": "Invalid email format."}`
+- *Password < 6 chars:* `{"success": false, "message": "Password must be at least 6 characters long."}`
+
+---
+
+#### B. Student Login
+- **Endpoint:** `POST /api/auth/login`
+- **Headers:** `Content-Type: application/json`
+
+**Success Request (200 OK):**
+```json
+{
+  "email": "rahul@gmail.com",
+  "password": "strongPassword123"
+}
+```
+**Success Response:**
+```json
+{
+  "success": true,
+  "message": "Student logged in successfully.",
+  "data": {
+    "email": "rahul@gmail.com"
+  }
+}
+```
+
+**Validation Errors (400 Bad Request):**
+- *Missing fields:* `{"success": false, "message": "All fields (email, password) are required."}`
+- *Invalid email:* `{"success": false, "message": "Invalid email format."}`
+
+---
+
+### 2. Student Management Module (`/students`)
 
 | Method | Endpoint | Description | Status Code |
 | :--- | :--- | :--- | :--- |
@@ -94,130 +171,3 @@ student.controller.js           auth.controller.js
 | `POST` | `/students` | Add a new student | `201 Created` |
 | `PUT` | `/students/:id` | Update an existing student | `200 OK` |
 | `DELETE` | `/students/:id` | Delete a student by ID | `200 OK` |
-
-#### Examples:
-
-- **GET `/students`**
-  - **Response (200 OK):**
-    ```json
-    {
-      "message": "All Students"
-    }
-    ```
-
-- **POST `/students`**
-  - **Request Body:**
-    ```json
-    {
-      "name": "Rahul",
-      "email": "rahul@gmail.com",
-      "department": "CSE"
-    }
-    ```
-  - **Response (201 Created):**
-    ```json
-    {
-      "message": "Student Added Successfully",
-      "student": {
-        "name": "Rahul",
-        "email": "rahul@gmail.com",
-        "department": "CSE"
-      }
-    }
-    ```
-
-- **PUT `/students/:id`**
-  - **Request URL:** `/students/101`
-  - **Response (200 OK):**
-    ```json
-    {
-      "message": "Student Updated",
-      "studentId": "101"
-    }
-    ```
-
-- **DELETE `/students/:id`**
-  - **Request URL:** `/students/101`
-  - **Response (200 OK):**
-    ```json
-    {
-      "message": "Student Deleted",
-      "studentId": "101"
-    }
-    ```
-
----
-
-### 2. Authentication Module (`/api/auth`)
-
-| Method | Endpoint | Description | Status Codes |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/register` | Register a new student | `201 Created`, `400 Bad Request` |
-| `POST` | `/api/auth/login` | Student login | `200 OK`, `400 Bad Request` |
-
-#### Examples:
-
-- **POST `/api/auth/register`**
-  - **Request Body (Success):**
-    ```json
-    {
-      "name": "Rahul",
-      "email": "rahul@gmail.com",
-      "password": "mysecretpassword"
-    }
-    ```
-  - **Response (201 Created):**
-    ```json
-    {
-      "success": true,
-      "message": "Student Registered Successfully",
-      "student": {
-        "name": "Rahul",
-        "email": "rahul@gmail.com"
-      }
-    }
-    ```
-  - **Response (400 Bad Request - Missing Field):**
-    ```json
-    {
-      "success": false,
-      "message": "All Fields are Required"
-    }
-    ```
-
-- **POST `/api/auth/login`**
-  - **Request Body (Success):**
-    ```json
-    {
-      "email": "rahul@gmail.com",
-      "password": "mysecretpassword"
-    }
-    ```
-  - **Response (200 OK):**
-    ```json
-    {
-      "success": true,
-      "message": "Student Logged In Successfully",
-      "user": {
-        "email": "rahul@gmail.com"
-      }
-    }
-    ```
-  - **Response (400 Bad Request - Missing Field):**
-    ```json
-    {
-      "success": false,
-      "message": "All Fields are Required"
-    }
-    ```
-
----
-
-## REST Constraints & HTTP Status Codes
-
-- **Stateless:** Every incoming HTTP request contains all required information independently.
-- **Resource-Oriented:** Clean separation between Student entities and Auth operations.
-- **Status Codes Used:**
-  - `200 OK`: Standard response for successful GET, PUT, DELETE, and Login actions.
-  - `201 Created`: Returned when new resources (Students, Registrations) are created.
-  - `400 Bad Request`: Returned when required payload fields are missing.

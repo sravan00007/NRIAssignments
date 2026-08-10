@@ -1,37 +1,24 @@
-exports.register = (req, res) => {
-    const { name, email, password } = req.body;
+exports.registerStudent = (req, res) => {
+    // Controller assumes data is already validated by middleware
+    const { name, email } = req.body;
 
-    if (!name || !email || !password) {
-        return res.status(400).json({
-            success: false,
-            message: "All Fields are Required"
-        });
-    }
+    const newStudent = { id: Date.now(), name, email };
 
-    res.status(201).json({
+    return res.status(201).json({
         success: true,
-        message: "Student Registered Successfully",
-        student: {
-            name,
-            email
-        }
+        message: "Student successfully registered.",
+        data: newStudent
     });
 };
 
-exports.login = (req, res) => {
-    const { email, password } = req.body;
+exports.loginStudent = (req, res) => {
+    // Controller assumes data is already validated by middleware
+    const { email } = req.body;
 
-    if (!email || !password) {
-        return res.status(400).json({
-            success: false,
-            message: "All Fields are Required"
-        });
-    }
-
-    res.status(200).json({
+    return res.status(200).json({
         success: true,
-        message: "Student Logged In Successfully",
-        user: {
+        message: "Student logged in successfully.",
+        data: {
             email
         }
     });
